@@ -6,7 +6,7 @@
 
 ## Скачать для Windows
 
-**[AstraSetup.exe](https://github.com/arturino140757-cyber/astra-browser-by-internet-geroy228/actions/runs/52137428432/artifacts/17987617064)** — для 64-битной Windows 10 и 11. Интернет при установке не нужен.
+**[AstraSetup.exe](https://github.com/arturino140757-cyber/astra-browser-by-internet-geroy228/actions/runs/52164178315/artifacts/17998290352)** — для 64-битной Windows 10 и 11. Интернет при установке не нужен.
 
 Файл без цифровой подписи, поэтому Windows может показать предупреждение: «Подробнее → Выполнить в любом случае».
 

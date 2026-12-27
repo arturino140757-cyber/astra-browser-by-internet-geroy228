@@ -2,7 +2,7 @@
 {
   /* Если рядом с index.html лежит AstraSetup.exe, кнопка скачивает его. Если нет, ведёт на сборку в GitHub. */
   const LOCAL = "AstraSetup.exe";
-  const GITHUB = "https://github.com/arturino140757-cyber/astra-browser-by-internet-geroy228/actions/runs/52137428432/artifacts/17987617064";
+  const GITHUB = "https://github.com/arturino140757-cyber/astra-browser-by-internet-geroy228/actions/runs/52164178315/artifacts/17998290352";
   const $ = id => document.getElementById(id), root = document.documentElement.style;
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const readable = (color, back, min) => (contrast(color, back) >= min ? color : onColor(back));
@@ -43,8 +43,8 @@
 
   const quick = ["ember", "chrome-day", "aurora", "sakura", "synth", "matrix", "ocean", "sunset", "lavender"].map(id => THEMES.find(t => t.id === id));
   $("dots").append(...quick.map(t => button(t, { title: t.name, "aria-label": `Тема ${t.name}` }, el("i", { style: `background:linear-gradient(135deg,${t.c[1]} 50%,${t.c[3]} 50%)` }))));
-  const rows = [["Firefox", 1785], ["Астра", 1651], ["Астра, вкладки уснули", 352]];
-  $("bars").append(...rows.map(([name, value], i) => el("div", { className: i === 2 ? "best" : "" }, el("p", {}, el("span", { textContent: name }), el("b", { textContent: `${value} МБ` })), el("i", { style: `width:${value / 17.85}%` }))));
+  const rows = [["Firefox 162", 801], ["Астра 3.0", 609]];
+  $("bars").append(...rows.map(([name, value], i) => el("div", { className: i === 1 ? "best" : "" }, el("p", {}, el("span", { textContent: name }), el("b", { textContent: `${value} МБ` })), el("i", { style: `width:${value / 8.01}%` }))));
   const main = $("get"); main.href = GITHUB;
   fetch(LOCAL, { method: "HEAD" }).then(r => {
     if (!r.ok || /html/.test(r.headers.get("content-type") || "")) return; // некоторые хостинги вместо 404 отдают страницу
