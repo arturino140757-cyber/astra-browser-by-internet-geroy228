@@ -1,7 +1,8 @@
 "use strict";
 {
-  /* Когда появится релиз на GitHub, заменить на …/releases/latest/download/AstraSetup.exe */
-  const DOWNLOAD = "https://github.com/arturino140757-cyber/astra-browser-by-internet-geroy228/actions/runs/52137428432/artifacts/17987617064";
+  /* Если рядом с index.html лежит AstraSetup.exe, кнопка скачивает его. Если нет, ведёт на сборку в GitHub. */
+  const LOCAL = "AstraSetup.exe";
+  const GITHUB = "https://github.com/arturino140757-cyber/astra-browser-by-internet-geroy228/actions/runs/52137428432/artifacts/17987617064";
   const $ = id => document.getElementById(id), root = document.documentElement.style;
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const readable = (color, back, min) => (contrast(color, back) >= min ? color : onColor(back));
@@ -44,7 +45,13 @@
   $("dots").append(...quick.map(t => button(t, { title: t.name, "aria-label": `Тема ${t.name}` }, el("i", { style: `background:linear-gradient(135deg,${t.c[1]} 50%,${t.c[3]} 50%)` }))));
   const rows = [["Firefox", 1785], ["Астра", 1651], ["Астра, вкладки уснули", 352]];
   $("bars").append(...rows.map(([name, value], i) => el("div", { className: i === 2 ? "best" : "" }, el("p", {}, el("span", { textContent: name }), el("b", { textContent: `${value} МБ` })), el("i", { style: `width:${value / 17.85}%` }))));
-  document.querySelectorAll("[data-download]").forEach(a => { if (a.closest("#download")) a.href = DOWNLOAD; });
+  const main = $("get"); main.href = GITHUB;
+  fetch(LOCAL, { method: "HEAD" }).then(r => {
+    if (!r.ok || /html/.test(r.headers.get("content-type") || "")) return; // некоторые хостинги вместо 404 отдают страницу
+    for (const a of document.querySelectorAll("[data-download]")) { a.href = LOCAL; a.download = LOCAL; }
+    $("step1").textContent = "Скачай установщик"; $("step1more").textContent = "107 МБ. Сохрани файл на компьютер с Windows.";
+    $("step2more").textContent = "Он появится в папке «Загрузки». Интернет для установки не нужен.";
+  }).catch(() => { /* страница открыта без сервера */ });
   const now = new Date();
   $("time").textContent = now.toLocaleTimeString("ru", { hour: "2-digit", minute: "2-digit" });
   $("date").textContent = now.toLocaleDateString("ru", { weekday: "long", day: "numeric", month: "long" });
