@@ -110,6 +110,9 @@ def patch_art(files):
 
 def patch_browser(files):
     patch_art(files)
+    # Домашняя страница «Астры» — часть браузера, в настройках она без слова «Расширение».
+    for lang, word in (("ru", "Расширение"), ("en-US", "Extension")):
+        swap(files, f"localization/{lang}/browser/preferences/preferences.ftl", (word + r" \(\{ \$extension \}\)", "{ $extension }"))
     b = "chrome/browser/content/branding/"
     images = {"icon16.png": "icon16.png", "icon32.png": "icon32.png", "icon48.png": "icon48.png", "icon64.png": "icon64.png", "icon128.png": "icon128.png",
               "about.png": "icon256.png", "about-logo.png": "icon256.png", "about-logo@2x.png": "icon256.png", "about-logo-private.png": "icon256.png", "about-logo-private@2x.png": "icon256.png",
@@ -144,6 +147,11 @@ def patch_browser(files):
 
 def patch_engine(files):
     patch_art(files)
+    for lang, old, new in (("ru", r"(?<=омашн)(\w+ страниц\w+) Firefox", None), ("en-US", "Firefox Home", "Standard Home")):
+        name = f"localization/{lang}/toolkit/branding/brandings.ftl"
+        text, n = re.subn(old, new or r"\1", files[name].decode())
+        assert n, name
+        files[name] = text.encode()
     off = ("MOZ_UPDATER", "MOZ_DATA_REPORTING", "MOZ_CRASHREPORTER", "MOZ_NORMANDY", "MOZ_MAINTENANCE_SERVICE", "MOZ_UPDATE_AGENT", "MOZ_OFFICIAL_BRANDING")
     swap(files, "modules/AppConstants.sys.mjs",
          *((rf"\b{name}: true,", f"{name}: false,") for name in off),
