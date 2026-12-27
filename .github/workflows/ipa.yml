@@ -18,3 +18,11 @@ jobs:
           name: Astra-ipa
           path: astra-mobile/ios/Astra.ipa
           if-no-files-found: error
+      - name: Пробный запуск в симуляторе
+        working-directory: astra-mobile/ios
+        run: ./smoke-test.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots
+          path: astra-mobile/ios/shots

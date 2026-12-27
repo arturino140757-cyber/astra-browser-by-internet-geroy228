@@ -7,3 +7,5 @@ astra-mobile/ios/*.xcodeproj/
 *.ipa
 *.jks
 keystore.properties
+astra-mobile/ios/build-sim/
+astra-mobile/ios/shots/

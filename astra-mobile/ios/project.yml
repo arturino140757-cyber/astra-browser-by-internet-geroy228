@@ -8,8 +8,11 @@ targets:
     type: application
     platform: iOS
     sources:
-      - path: Astra.swiftpm
-        excludes: [Package.swift]
+      # Файлы перечислены по одному: целую папку .swiftpm Xcode принимает за один файл.
+      - Astra.swiftpm/AstraApp.swift
+      - Astra.swiftpm/Browser.swift
+      - Astra.swiftpm/BrowserView.swift
+      - Astra.swiftpm/Resources/start.html
       - Assets.xcassets
     settings:
       base:
