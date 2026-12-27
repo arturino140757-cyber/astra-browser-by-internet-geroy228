@@ -57,9 +57,11 @@ Check (-not (Test-Path "$env:APPDATA\Mozilla\Firefox\Profiles")) 'папка Fir
 $main = $all | Where-Object MainWindowHandle -ne 0 | Select-Object -First 1
 Check ([bool]$main) "окно: $($main.MainWindowTitle)"
 
-[U.M]::SetCursorPos(28, 26); [U.M]::mouse_event(2, 0, 0, 0, 0); [U.M]::mouse_event(4, 0, 0, 0, 0); Start-Sleep 2; Shot '3-menu'
+function Click($x, $y) { [U.M]::SetCursorPos($x, $y); Start-Sleep -Milliseconds 300; [U.M]::mouse_event(2, 0, 0, 0, 0); [U.M]::mouse_event(4, 0, 0, 0, 0); Start-Sleep 2 }
+Click 32 30; Shot '3-menu'
 [System.Windows.Forms.SendKeys]::SendWait('{ESC}'); Start-Sleep 1; [System.Windows.Forms.SendKeys]::SendWait('^ '); Start-Sleep 2; Shot '4-palette'
 [System.Windows.Forms.SendKeys]::SendWait('{ESC}'); Start-Sleep 1
+Click 176 30; Shot '4-space'; Click 74 30 # второе пространство и обратно
 Pages $exe @(); Shot '5-pages'; Memory $dir 'Астра, 8 страниц'
 Start-Process $exe -ArgumentList '-new-tab', 'about:preferences'; Start-Sleep 8; Shot '6-preferences'
 $ua = Receive-Job $job

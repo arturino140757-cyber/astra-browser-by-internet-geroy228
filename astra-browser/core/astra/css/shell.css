@@ -24,6 +24,9 @@
   #downloads-button .toolbarbutton-icon { list-style-image: url(resource://astra/icons/download.svg) !important; }
 
   #astra-head, #astra-tail, #astra-spaces { display: flex; align-items: center; gap: 6px; flex: none; }
+  /* Верхняя полоса на Windows — ручка окна: без этого кнопки не получают нажатий */
+  #astra-head, #astra-tail { -moz-window-dragging: no-drag !important; }
+  #astra-tail { margin-inline-start: 6px; }
   #astra-head button, #astra-tail button { appearance: none; border: 0; margin: 0; font: 500 13px/1 AstraText, system-ui, sans-serif; color: var(--astra-on-frame); background: none; height: 36px; border-radius: 12px; -moz-context-properties: fill; fill: currentColor; }
   #astra-head button:hover, #astra-tail button:hover { background: var(--astra-hover); }
   #astra-head button:focus-visible, #astra-tail button:focus-visible, #astra-menu button:focus-visible { outline: 2px solid var(--astra-on-frame); outline-offset: 1px; }

@@ -195,7 +195,7 @@ class Window {
     bar.prepend(this.head);
 
     this.tail = this.el("div", { id: "astra-tail" });
-    this.mem = this.el("button", { id: "astra-mem", title: "Память браузера. Нажми, чтобы усыпить лишние вкладки.", onclick: () => this.sleep() });
+    this.mem = this.el("button", { id: "astra-mem", title: "Сколько памяти браузер запросил у системы. Диспетчер задач показывает меньше. Нажми, чтобы усыпить лишние вкладки.", onclick: () => this.sleep() });
     this.tail.append(this.el("button", { id: "astra-palette-button", title: "Пульт (Ctrl+Пробел)", "aria-label": "Пульт", onclick: () => this.palette() }), this.mem);
     this.doc.getElementById("PanelUI-button").before(this.tail);
 
