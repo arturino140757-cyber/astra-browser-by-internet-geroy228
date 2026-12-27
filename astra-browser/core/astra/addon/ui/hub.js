@@ -16,7 +16,7 @@ function route() {
   for (const a of document.querySelectorAll("#rail a")) a.hash === `#${now}` ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current");
   scrollTo(0, 0);
 }
-async function load() { s = await store.get({ theme: THEMES[0], wall: null, mine: [], favs: [], dim: .35, fps: 30, pauseBlur: true, clock: true, tilesOn: true, sleepMin: 30 }); paintPage(s.theme); }
+async function load() { s = await store.get({ theme: THEMES[0], wall: null, mine: [], favs: [], dim: .35, fps: 30, pauseBlur: true, clock: true, tilesOn: true, sleepMin: 10 }); paintPage(s.theme); }
 
 function save(name, data) { const a = el("a", { href: URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" })), download: `${name}.astra.json` }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 10000); }
 
@@ -80,8 +80,9 @@ function settings() {
   const ui = browser.astra.setUi;
   $("form").replaceChildren(
     flag("Экономия памяти", "Меньше процессов, вкладки засыпают через 5 минут, обои замирают. Страницы могут открываться чуть медленнее.", state.economy, v => browser.astra.setEconomy(v)),
-    choice("Усыплять вкладки", "Спящая вкладка не занимает память и загрузится, когда вы её откроете.", s.sleepMin, [[5, "Через 5 минут"], [15, "Через 15 минут"], [30, "Через 30 минут"], [120, "Через 2 часа"], [0, "Никогда"]], v => store.set({ sleepMin: Number(v) })),
-    choice("Форма вкладок", "", state.tabs, [["chrome", "Как в Chrome"], ["firefox", "Как в Firefox"], ["pill", "Круглые"], ["square", "Прямые углы"]], v => ui({ tabs: v })),
+    choice("Усыплять вкладки", "Спящая вкладка не занимает память и загрузится, когда вы её откроете.", s.sleepMin, [[5, "Через 5 минут"], [10, "Через 10 минут"], [15, "Через 15 минут"], [30, "Через 30 минут"], [120, "Через 2 часа"], [0, "Никогда"]], v => store.set({ sleepMin: Number(v) })),
+    choice("Лимит памяти", "Когда браузер занимает больше, «Астра» усыпляет вкладки, которые ты давно не открывал. Открытую страницу и вкладки со звуком не трогает.", state.memLimit, [[700, "700 МБ"], [1000, "1 ГБ"], [1500, "1,5 ГБ"], [2500, "2,5 ГБ"], [0, "Без лимита"]], v => ui({ memLimit: Number(v) })),
+    choice("Форма вкладок", "Для вкладок сверху. Вкладки сбоку всегда в стиле «Астры».", state.tabs, [["astra", "Астра"], ["chrome", "Как в Chrome"], ["firefox", "Как в Firefox"], ["pill", "Круглые"], ["square", "Прямые углы"]], v => ui({ tabs: v })),
     flag("Вкладки столбиком сбоку", "", state.vertical, v => ui({ vertical: v })),
     choice("Боковая панель", "", state.left, [["true", "Слева"], ["false", "Справа"]], v => ui({ left: v === "true" })),
     flag("Компактные панели", "", state.compact, v => ui({ compact: v })),

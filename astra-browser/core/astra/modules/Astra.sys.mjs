@@ -5,12 +5,13 @@ ChromeUtils.defineESModuleGetters(lazy, {
   AboutNewTab: "resource:///modules/AboutNewTab.sys.mjs",
   AddonManager: "resource://gre/modules/AddonManager.sys.mjs",
   AppConstants: "resource://gre/modules/AppConstants.sys.mjs",
+  Shell: "resource://astra/modules/Shell.sys.mjs",
   SearchService: "moz-src:///toolkit/components/search/SearchService.sys.mjs",
   Subprocess: "resource://gre/modules/Subprocess.sys.mjs",
 });
 
 const ADDON_ID = "core@astra.browser";
-const ADDON_VERSION = "1.0.1"; // держать равной версии в addon/manifest.json
+const ADDON_VERSION = "1.1.0"; // держать равной версии в addon/manifest.json
 const ANON_MARK = "astra-anon";
 const SITE = "https://github.com/arturino140757-cyber/astra-browser-by-internet-geroy228/releases/latest/download/";
 const DEAD_PORT = 9; // пока Tor не готов, трафик упирается в закрытый порт, а не идёт напрямую
@@ -48,26 +49,33 @@ const DEFAULTS = {
   "browser.ml.chat.sidebar": true,
   // Умеренная экономия, включённая всегда
   "browser.tabs.unloadOnLowMemory": true,
-  "dom.ipc.processCount": 4,
-  "dom.ipc.processCount.webIsolated": 2,
-  "browser.sessionhistory.max_total_viewers": 2,
+  "dom.ipc.processCount": 2,
+  "dom.ipc.processCount.webIsolated": 1,
+  "dom.ipc.processPrelaunch.enabled": false, // Firefox держит до трёх пустых процессов про запас
+  "browser.sessionhistory.max_total_viewers": 1,
+  "browser.cache.memory.capacity": 32768,
+  "browser.pagethumbnails.capturing_disabled": true,
+  "browser.tabs.hoverPreview.showThumbnails": false,
+  "browser.newtabpage.activity-stream.feeds.system.topstories": false,
+  "browser.newtabpage.activity-stream.system.showWeather": false,
+  "browser.tabs.closeWindowWithLastTab": false, // иначе с последней вкладкой закрылись бы и другие пространства
+  "sidebar.verticalTabs": true,
+  "browser.toolbars.bookmarks.visibility": "never",
+  "astra.memLimit": 1000,
   "astra.economy": false,
-  "astra.tabs": "chrome",
+  "astra.tabs": "astra",
 };
 
 // Режим «Экономия памяти». Изоляция сайтов (Fission) намеренно НЕ отключается: это защита.
 const ECONOMY = {
   "dom.ipc.processCount": 1,
   "dom.ipc.processCount.webIsolated": 1,
-  "dom.ipc.processPrelaunch.enabled": false,
   "browser.sessionhistory.max_total_viewers": 0,
   "browser.cache.memory.capacity": 16384,
   "media.memory_cache_max_size": 2048,
   "image.mem.surfacecache.max_size_kb": 131072,
   "browser.ml.linkPreview.enabled": false,
   "browser.tabs.groups.smart.enabled": false,
-  "browser.tabs.hoverPreview.showThumbnails": false,
-  "browser.pagethumbnails.capturing_disabled": true,
 };
 
 // Анонимное окно: фиксируется (lockPref) и не может быть ослаблено сайтом или дополнением.
@@ -189,6 +197,7 @@ export const Astra = {
     }
     this._guard("branding", () => this._brand());
     this._guard("pages", () => this._pages());
+    this._guard("shell", () => lazy.Shell.init(this));
     Services.obs.addObserver(this, "final-ui-startup");
     Services.obs.addObserver(this, "browser-delayed-startup-finished");
     Services.obs.addObserver(this, "quit-application");
@@ -239,6 +248,7 @@ export const Astra = {
         this.startTor();
       }
     } else if (topic === "browser-delayed-startup-finished") {
+      this._guard("shell window", () => lazy.Shell.attach(subject));
       this._guard("window icon", () => this._windowIcon(subject));
       this._showLauncher(subject).catch(ex => console.error("Астра: панель", ex));
       if (!this._searchDone) {
@@ -348,6 +358,21 @@ export const Astra = {
     return () => this._listeners.delete(fn);
   },
 
+  /* Просьба из окна (меню, пульт) включить тему: её выполняет встроенное дополнение. */
+  _picks: new Set(),
+  onPick(fn) {
+    this._picks.add(fn);
+    return () => this._picks.delete(fn);
+  },
+  pickTheme(id) {
+    for (const fn of this._picks) {
+      fn(id);
+    }
+  },
+  paint(theme) {
+    lazy.Shell.paint(theme);
+  },
+
   _emit() {
     const state = this.state();
     for (const fn of this._listeners) {
@@ -359,9 +384,10 @@ export const Astra = {
     return {
       anon: this.anon,
       economy: Services.prefs.getBoolPref("astra.economy", false),
-      tabs: Services.prefs.getStringPref("astra.tabs", "chrome"),
+      tabs: Services.prefs.getStringPref("astra.tabs", "astra"),
       vertical: Services.prefs.getBoolPref("sidebar.verticalTabs", false),
       left: Services.prefs.getBoolPref("sidebar.position_start", true),
+      memLimit: Services.prefs.getIntPref("astra.memLimit", 1000),
       compact: Services.prefs.getIntPref("browser.uidensity", 0) === 1,
       bookmarksBar: Services.prefs.getStringPref("browser.toolbars.bookmarks.visibility", "newtab"),
       torInstalled: this._torBinary().exists(),
@@ -382,6 +408,9 @@ export const Astra = {
     }
     if ("left" in changes) {
       p.setBoolPref("sidebar.position_start", changes.left);
+    }
+    if ("memLimit" in changes) {
+      p.setIntPref("astra.memLimit", changes.memLimit);
     }
     if ("compact" in changes) {
       p.setIntPref("browser.uidensity", changes.compact ? 1 : 0);

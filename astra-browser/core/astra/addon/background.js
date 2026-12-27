@@ -6,7 +6,7 @@ async function restoreTheme() {
 }
 
 async function sleepTabs(force = false) {
-  const [{ sleepMin = 30 }, state] = await Promise.all([
+  const [{ sleepMin = 10 }, state] = await Promise.all([
     browser.storage.local.get("sleepMin"),
     browser.astra.state(),
   ]);
@@ -27,3 +27,4 @@ browser.alarms.onAlarm.addListener(() => { sleepTabs(); });
 browser.runtime.onMessage.addListener(msg => (msg === "sleep-now" ? sleepTabs(true) : undefined));
 browser.runtime.onStartup.addListener(restoreTheme);
 browser.runtime.onInstalled.addListener(restoreTheme);
+browser.astra.onPick.addListener(id => { const t = THEMES.find(x => x.id === id); if (t) pickTheme(t); });

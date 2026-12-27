@@ -28,12 +28,26 @@ Check (Test-Path "$([Environment]::GetFolderPath('Desktop'))\Астра.lnk") '�
 $info = (Get-Item $exe).VersionInfo
 Check ($info.ProductName -eq 'Астра' -and $info.FileDescription -eq 'Астра') "описание файла: $($info.ProductName) / $($info.CompanyName)"
 
-# Маленький сервер: проверяем, что страницы открываются, и смотрим, как браузер представляется сайтам.
-$job = Start-Job { $l = New-Object Net.HttpListener; $l.Prefixes.Add('http://127.0.0.1:8123/'); $l.Start(); $c = $l.GetContext(); $c.Request.UserAgent
-  $b = [Text.Encoding]::UTF8.GetBytes('<title>ok</title><h1>Astra test page</h1>'); $c.Response.OutputStream.Write($b, 0, $b.Length); $c.Response.Close(); Start-Sleep 2 }
+# Маленький сервер: страницы с данными на 30 МБ. Первая строка — как браузер представляется сайтам.
+$job = Start-Job { $l = New-Object Net.HttpListener; $l.Prefixes.Add('http://127.0.0.1:8123/'); $l.Prefixes.Add('http://localhost:8123/'); $l.Start(); $first = $true
+  while ($true) { $c = $l.GetContext(); if ($first) { $c.Request.UserAgent; $first = $false }
+    $b = [Text.Encoding]::UTF8.GetBytes("<meta charset=utf-8><title>Страница $($c.Request.Url.AbsolutePath)</title><h1>Astra test page</h1><script>window.x=[];for(let i=0;i<4e6;i++)x.push(i+.5)</script>")
+    try { $c.Response.ContentType = 'text/html'; $c.Response.OutputStream.Write($b, 0, $b.Length); $c.Response.Close() } catch {} } }
+
+# Собственная память процессов: общие библиотеки не считаются по нескольку раз.
+function Memory($folder, $what) {
+  $set = @{}; Get-CimInstance Win32_PerfFormattedData_PerfProc_Process | ForEach-Object { $set[[int]$_.IDProcess] = $_.WorkingSetPrivate / 1MB }
+  $list = Get-CimInstance Win32_Process | Where-Object { $_.ExecutablePath -like "$folder*" }
+  $parts = $list | ForEach-Object { $kind = if ($_.CommandLine -match '-contentproc') { ($_.CommandLine -split ' ')[-1] } else { $_.Name }; "$kind $([int]$set[[int]$_.ProcessId])" }
+  $sum = [int]($list | ForEach-Object { $set[[int]$_.ProcessId] } | Measure-Object -Sum).Sum
+  "::notice::ПАМЯТЬ $what`: $sum МБ, процессов $(@($list).Count) ($($parts -join ', '))"
+}
+function Stop-All($folder) { Get-Process | Where-Object { $_.Path -like "$folder*" } | Stop-Process -Force -ErrorAction SilentlyContinue; Start-Sleep 4 }
+function Pages($program, $extra) { foreach ($i in 1..8) { $h = if ($i % 2) { '127.0.0.1' } else { 'localhost' }; Start-Process $program -ArgumentList ($extra + @('-new-tab', "http://${h}:8123/$i")); Start-Sleep 2 }; Start-Sleep 8 }
+Add-Type -Namespace U -Name M -MemberDefinition '[DllImport("user32.dll")] public static extern bool SetCursorPos(int x,int y); [DllImport("user32.dll")] public static extern void mouse_event(int f,int x,int y,int d,int e);'
 
 Start-Process $exe
-Start-Sleep 35; Shot '2-start'
+Start-Sleep 35; Shot '2-start'; Memory $dir 'Астра, пустая'
 $all = Get-Process | Where-Object { $_.Path -like "$dir*" }
 $all | Group-Object Name | ForEach-Object { "      процесс $($_.Name): $($_.Count)" }
 Check (@($all | Where-Object Name -eq 'astra').Count -gt 1) 'браузер работает как astra.exe'
@@ -43,16 +57,27 @@ Check (-not (Test-Path "$env:APPDATA\Mozilla\Firefox\Profiles")) 'папка Fir
 $main = $all | Where-Object MainWindowHandle -ne 0 | Select-Object -First 1
 Check ([bool]$main) "окно: $($main.MainWindowTitle)"
 
-$n = 3
-foreach ($url in 'http://127.0.0.1:8123/', 'about:preferences', 'about:preferences#privacy', 'about:preferences#general', 'about:addons') {
-  Start-Process $exe -ArgumentList '-new-tab', $url
-  Start-Sleep 10; Shot "$n-$($url -replace '\W+', '_')"; $n++
-}
+[U.M]::SetCursorPos(28, 26); [U.M]::mouse_event(2, 0, 0, 0, 0); [U.M]::mouse_event(4, 0, 0, 0, 0); Start-Sleep 2; Shot '3-menu'
+[System.Windows.Forms.SendKeys]::SendWait('{ESC}'); Start-Sleep 1; [System.Windows.Forms.SendKeys]::SendWait('^ '); Start-Sleep 2; Shot '4-palette'
+[System.Windows.Forms.SendKeys]::SendWait('{ESC}'); Start-Sleep 1
+Pages $exe @(); Shot '5-pages'; Memory $dir 'Астра, 8 страниц'
+Start-Process $exe -ArgumentList '-new-tab', 'about:preferences'; Start-Sleep 8; Shot '6-preferences'
 $ua = Receive-Job $job
-Check ($ua -match 'Firefox/\d+') "представляется сайтам: $ua"
+$ua = @($ua)[0]; Check ($ua -match 'Firefox/\d+') "представляется сайтам: $ua"
 if ($main) { $main.Refresh(); Check (-not $main.HasExited) 'браузер не упал' }
 
-Get-Process | Where-Object { $_.Path -like "$dir*" } | Stop-Process -Force -ErrorAction SilentlyContinue; Start-Sleep 4
+Stop-All $dir
+
+# Для сравнения: та же «Астра» без отдельного процесса видеокарты и обычный Firefox, если он есть на машине.
+$alt = "$env:TEMP\alt"; New-Item -ItemType Directory $alt | Out-Null
+'user_pref("layers.gpu-process.enabled", false);' | Set-Content "$alt\user.js"
+Start-Process $exe -ArgumentList '-profile', $alt; Start-Sleep 25; Memory $dir 'Астра без процесса видеокарты, пустая'; Stop-All $dir
+$fox = "$env:ProgramFiles\Mozilla Firefox"
+if (Test-Path "$fox\firefox.exe") {
+  $ff = "$env:TEMP\ff"; New-Item -ItemType Directory $ff | Out-Null
+  Start-Process "$fox\firefox.exe" -ArgumentList '-profile', $ff; Start-Sleep 35; Memory $fox "Firefox $((Get-Item "$fox\firefox.exe").VersionInfo.ProductVersion), пустой"
+  Pages "$fox\firefox.exe" @('-profile', $ff); Memory $fox 'Firefox, 8 страниц'; Stop-All $fox
+} else { 'Firefox на машине не найден' }
 Start-Process "$dir\Uninstall.exe" /S -Wait; Start-Sleep 12
 Check (-not (Test-Path $exe)) 'удаление'
 if ($failed) { exit 1 }

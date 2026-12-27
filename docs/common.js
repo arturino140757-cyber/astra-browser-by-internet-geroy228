@@ -26,6 +26,7 @@ function cleanTheme(raw) {
 
 function applyTheme(theme) {
   const [frame, bar, text, accent, field] = theme.c;
+  browser.astra.paint({ id: theme.id, name: theme.name, c: theme.c });
   browser.theme.update({
     colors: {
       frame, frame_inactive: frame, tab_background_text: contrast(text, frame) >= 4 ? text : onColor(frame),

@@ -14,7 +14,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 CORE = HERE.parent / "astra-browser" / "core"
 WORK, DIST = HERE / "work", HERE / "dist"
 BRAND = CORE / "astra" / "branding"
-ASTRA = "2.0"
+ASTRA = "3.0"
 AUTHOR = "internet-geroy228"
 REPO = "https://github.com/arturino140757-cyber/astra-browser-by-internet-geroy228"
 

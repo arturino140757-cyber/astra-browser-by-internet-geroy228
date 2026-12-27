@@ -21,6 +21,7 @@ this.astra = class extends ExtensionAPI {
           // Необязательные поля приходят как null.
           Astra.setUi(Object.fromEntries(Object.entries(changes).filter(([, v]) => v !== null)));
         }),
+        paint: run(theme => Astra.paint(theme)),
         openAnon: run(() => Astra.openAnon()),
         newIdentity: run(() => Astra.newIdentity()),
         retryTor: run(async () => { if (Astra.anon) { await Astra.startTor(); } }),
@@ -29,6 +30,11 @@ this.astra = class extends ExtensionAPI {
         openTool: run(async tool => {
           await Astra.openTool(Services.wm.getMostRecentWindow("navigator:browser"), tool);
         }),
+        onPick: new ExtensionCommon.EventManager({
+          context,
+          name: "astra.onPick",
+          register: fire => Astra.onPick(id => fire.async(id)),
+        }).api(),
         onChange: new ExtensionCommon.EventManager({
           context,
           name: "astra.onChange",

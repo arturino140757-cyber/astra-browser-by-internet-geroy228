@@ -12,14 +12,16 @@
         "parameters": [{
           "name": "changes", "type": "object",
           "properties": {
-            "tabs": { "type": "string", "enum": ["chrome", "firefox", "pill", "square"], "optional": true },
+            "tabs": { "type": "string", "enum": ["astra", "chrome", "firefox", "pill", "square"], "optional": true },
             "vertical": { "type": "boolean", "optional": true },
             "left": { "type": "boolean", "optional": true },
+            "memLimit": { "type": "integer", "minimum": 0, "maximum": 16000, "optional": true },
             "compact": { "type": "boolean", "optional": true },
             "bookmarksBar": { "type": "string", "enum": ["always", "never", "newtab"], "optional": true }
           }
         }]
       },
+      { "name": "paint", "type": "function", "async": true, "parameters": [{ "name": "theme", "type": "any" }] },
       { "name": "openAnon", "type": "function", "async": true, "parameters": [] },
       { "name": "newIdentity", "type": "function", "async": true, "parameters": [] },
       { "name": "retryTor", "type": "function", "async": true, "parameters": [] },
@@ -28,6 +30,7 @@
       { "name": "openTool", "type": "function", "async": true, "parameters": [{ "name": "tool", "type": "string", "enum": ["ai", "panel", "translate", "addons", "settings", "customize"] }] }
     ],
     "events": [
+      { "name": "onPick", "type": "function", "parameters": [{ "name": "id", "type": "string" }] },
       { "name": "onChange", "type": "function", "parameters": [{ "name": "state", "type": "any" }] }
     ]
   }

@@ -3,7 +3,7 @@
 <body>
 <canvas id="canvas" aria-hidden="true"></canvas><div id="media" aria-hidden="true"></div><div id="veil"></div>
 <main>
-  <section id="clock"><time id="time"></time><p id="date"></p></section>
+  <section id="clock"><p id="date"></p><time id="time"></time></section>
   <form id="search" role="search"><input id="q" type="search" autocomplete="off" aria-label="Поиск"><button class="main">Найти</button></form>
   <nav id="tiles" aria-label="Быстрый доступ"></nav>
   <section id="anon" hidden>
@@ -18,6 +18,6 @@
     <p class="soft small">Сайты видят адрес Tor вместо вашего. Но если вы войдёте в свой аккаунт, сайт вас узнает. Когда от анонимности зависит безопасность, берите официальный Tor Browser: в нём защита от слежки полнее.</p>
   </section>
 </main>
-<footer><button id="openWalls">Обои</button><button id="openStore">Магазин</button><button id="openSettings">Настройки</button><span id="mem"></span></footer>
+<footer><div id="dots" role="group" aria-label="Быстрый выбор темы"></div><button id="openStore">Все темы</button><button id="openWalls">Обои</button><button id="openSettings">Настройки</button></footer>
 <script src="data.js"></script><script src="common.js"></script><script src="toast.js"></script><script src="newtab.js"></script>
 </body></html>

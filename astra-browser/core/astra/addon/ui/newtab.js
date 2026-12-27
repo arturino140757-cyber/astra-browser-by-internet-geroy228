@@ -21,6 +21,7 @@ async function paint() {
   }
   if (turn !== order) { if (url) URL.revokeObjectURL(url); return; } // пока читали файл, выбрали другое
   paintPage(s.theme);
+  document.body.style.setProperty("--ink", contrast(s.theme.c[2], s.theme.c[0]) >= 4.5 ? s.theme.c[2] : onColor(s.theme.c[0]));
   document.body.style.setProperty("--dim", s.dim);
   $("clock").hidden = !s.clock || state.anon; // в анонимном окне время намеренно в UTC
   $("tiles").hidden = !s.tilesOn || state.anon;
@@ -33,7 +34,7 @@ async function paint() {
 
 async function motion(on) {
   const { pauseBlur } = await store.get({ pauseBlur: true });
-  if (state.economy || calm.matches || (!on && !pauseBlur)) return;
+  if (!state || state.economy || calm.matches || (!on && !pauseBlur)) return;
   const video = media.querySelector("video");
   if (on) { wall?.play(); video?.play().catch(() => {}); } else { wall?.stop(); video?.pause(); }
 }
@@ -52,13 +53,15 @@ async function tiles() {
     .filter(x => /^https?:/.test(x.url) && !hiddenSites.includes(x.url) && !links.some(l => l.url === x.url)).slice(0, Math.max(0, 8 - links.length));
   const tile = (site, own) => {
     const link = el("a", { href: site.url }, el("span", { textContent: site.title || new URL(site.url).hostname }));
-    if (/^data:image\//.test(site.favicon || "")) link.prepend(el("img", { src: site.favicon, alt: "" }));
+    const name = site.title || new URL(site.url).hostname;
+    link.title = name;
+    link.prepend(/^data:image\//.test(site.favicon || "") ? el("img", { src: site.favicon, alt: "" }) : el("b", { textContent: [...name][0].toUpperCase() }));
     return el("div", { className: "tile" }, link, el("button", { textContent: "×", "aria-label": `Убрать ${site.title || site.url}`, onclick: act(async () => {
       if (own) await store.set({ links: links.filter(x => x.url !== site.url) }); else await store.set({ hiddenSites: [...hiddenSites, site.url] });
       tiles();
     }) }));
   };
-  $("tiles").replaceChildren(...links.map(x => tile(x, true)), ...top.map(x => tile(x, false)), el("button", { id: "add", textContent: "Добавить сайт", onclick: act(addSite) }));
+  $("tiles").replaceChildren(...links.map(x => tile(x, true)), ...top.map(x => tile(x, false)), el("button", { id: "add", textContent: "+", title: "Добавить сайт", "aria-label": "Добавить сайт", onclick: act(addSite) }));
 }
 async function addSite() {
   const typed = prompt("Адрес сайта"); if (!typed) return;
@@ -75,26 +78,27 @@ function showTor() {
   $("torBar").value = tor.progress; $("torBar").hidden = tor.state === "ready"; $("check").disabled = tor.state !== "ready";
 }
 
-async function memory() {
-  if (document.hidden) return;
-  const m = await browser.astra.memory();
-  $("mem").textContent = `${mb(m.bytes)}${state.economy ? ", экономия включена" : ""}`;
+async function dots() {
+  const { theme } = await store.get({ theme: THEMES[0] });
+  const quick = ["ember", "chrome-day", "aurora", "sakura", "synth", "ocean", "sunset", "graphite"].map(id => THEMES.find(t => t.id === id));
+  $("dots").replaceChildren(...quick.map(t => el("button", { title: t.name, "aria-label": `Тема ${t.name}`, "aria-pressed": String(t.id === theme.id), style: `background:linear-gradient(135deg,${t.c[1]} 50%,${t.c[3]} 50%)`, onclick: act(() => pickTheme(t)) })));
 }
 
 (async () => {
   state = await browser.astra.state();
-  tick(); await paint(); tiles(); memory(); setInterval(memory, 10000);
+  tick(); await paint(); tiles(); dots();
   $("q").placeholder = `Искать в ${state.anon ? "DuckDuckGo через Tor" : "Google"} или ввести адрес`;
   const engine = (await browser.search.get()).find(x => x.isDefault);
   if (engine) $("q").placeholder = `Искать в ${engine.name} или ввести адрес`;
   $("anon").hidden = !state.anon;
-  for (const id of ["openWalls", "openStore"]) $(id).hidden = state.anon;
+  for (const id of ["openWalls", "openStore", "dots"]) $(id).hidden = state.anon;
   if (state.anon) { document.title = "Анонимное окно"; $("bridges").value = state.bridges; showTor(); }
   browser.astra.onChange.addListener(next => {
     const redraw = next.economy !== state.economy; state = next;
-    if (state.anon) showTor(); if (redraw) { paint(); memory(); }
+    if (state.anon) showTor(); if (redraw) paint();
   });
   browser.storage.onChanged.addListener(ch => {
+    if ("theme" in ch) dots();
     if (["theme", "wall", "dim", "fps", "pauseBlur", "clock", "tilesOn"].some(k => k in ch)) paint();
   });
 })().catch(ex => toast(ex.message));
