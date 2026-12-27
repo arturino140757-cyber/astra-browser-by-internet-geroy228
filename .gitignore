@@ -1,0 +1,9 @@
+astra-windows/core/
+astra-windows/AstraCore.exe
+astra-windows/AstraSetup.exe
+astra-windows/*.syso
+astra-mobile/ios/build/
+astra-mobile/ios/*.xcodeproj/
+*.ipa
+*.jks
+keystore.properties

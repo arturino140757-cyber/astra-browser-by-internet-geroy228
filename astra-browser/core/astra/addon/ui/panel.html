@@ -1,0 +1,13 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><title>Астра</title><link rel="stylesheet" href="base.css"><link rel="stylesheet" href="panel.css"></head><body>
+<div class="grid" id="quick">
+  <button data-tool="ai">Чат с ИИ</button><button data-tool="translate">Переводчик</button><button id="store">Магазин тем</button><button id="anonBtn">Окно Tor</button>
+</div>
+<section><div class="memHead"><h2>Память</h2><strong id="mem">…</strong></div>
+  <label class="switch"><span>Экономия памяти</span><input type="checkbox" id="economy"></label>
+  <button id="sleep" class="wide">Освободить память сейчас</button></section>
+<details open><summary>Заметки</summary><textarea id="notes" rows="7" aria-label="Заметки" placeholder="Сохраняется само"></textarea></details>
+<details><summary>Калькулятор</summary><form id="calc"><input id="expr" type="text" inputmode="decimal" autocomplete="off" aria-label="Выражение" placeholder="(120 + 35) * 2"><output id="result">Нажмите Enter, чтобы скопировать ответ</output></form></details>
+<details><summary>Таймер</summary><form id="timer" class="line"><input id="minutes" type="number" min="1" max="600" value="25" aria-label="Минуты"><button class="main" id="timerBtn">Пуск</button></form><output id="left"></output></details>
+<details><summary>Генератор паролей</summary><div class="line"><input id="len" type="number" min="8" max="64" value="20" aria-label="Длина"><button id="gen" class="main">Создать</button></div><output id="pass"></output></details>
+<details><summary>Открытые вкладки</summary><input id="find" type="search" placeholder="Найти вкладку" aria-label="Найти вкладку"><ul id="tabs"></ul></details>
+<script src="data.js"></script><script src="common.js"></script><script src="toast.js"></script><script src="panel.js"></script></body></html>

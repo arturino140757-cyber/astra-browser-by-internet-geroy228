@@ -1,0 +1,20 @@
+name: Сборка IPA
+on:
+  push:
+    paths: [astra-mobile/**, .github/workflows/ipa.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ipa:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: command -v xcodegen || brew install xcodegen
+      - run: ./astra-mobile/ios/build-ipa.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Astra-ipa
+          path: astra-mobile/ios/Astra.ipa
+          if-no-files-found: error

@@ -1,0 +1,47 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Астра</title>
+<style>/*FONTS*/
+:root{--frame:#17120f;--bar:#241c17;--text:#f4e9df;--accent:#ff7a33;--field:#120e0b;--on:#111;--soft:color-mix(in srgb,var(--text) 74%,var(--bar));--line:color-mix(in srgb,var(--text) 18%,transparent);font:16px/1.5 Golos,system-ui,sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+html,body{height:100%;margin:0}body{background:var(--frame);color:#fff;overflow:hidden}
+h1,h2,p{margin:0}button,input,textarea,select{font:inherit;color:inherit}
+button{border:0;border-radius:10px;min-height:44px;padding:8px 16px;background:color-mix(in srgb,var(--text) 12%,transparent)}
+button:active{opacity:.7}.main{background:var(--accent);color:var(--on);font-weight:600}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#canvas,#veil{position:fixed;inset:0;width:100%;height:100%}#veil{background:linear-gradient(to top right,rgb(0 0 0/.62),rgb(0 0 0/.24) 60%,rgb(0 0 0/.12))}
+#home{position:relative;min-height:100%;padding:24px clamp(20px,6vw,80px) 28px;display:flex;flex-direction:column;justify-content:flex-end;gap:20px;max-width:820px}
+#time{font:300 clamp(64px,19vw,140px)/1 Unbounded,sans-serif;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+#date{font-size:18px;margin-top:8px}
+#search{display:flex;gap:8px}#q{flex:1;min-width:0;background:rgb(0 0 0/.6);border:1px solid rgb(255 255 255/.32);border-radius:10px;padding:12px 16px;font-size:17px;color:#fff}#q::placeholder{color:#ddd}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{background:rgb(0 0 0/.58);color:#fff}
+#links button{max-width:46vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#priv{background:rgb(0 0 0/.8);border-radius:12px;padding:16px}
+#panel{position:fixed;inset:0;background:var(--bar);color:var(--text);overflow:auto;padding:16px clamp(16px,4vw,40px) 40px;z-index:2}
+#panel header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}h1{font:500 24px/1.2 Unbounded,sans-serif}
+#panel>section{display:grid;gap:14px;max-width:900px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.card{background:none;padding:0;text-align:left;display:grid;gap:6px;border-radius:10px;font-weight:600;font-size:15px}
+.shot{position:relative;aspect-ratio:4/3;border-radius:10px;overflow:hidden}.shot canvas{width:100%;height:100%;display:block}.shot i{position:absolute;inset:0 0 auto;height:22%}.card[aria-pressed=true] .shot{outline:3px solid var(--accent);outline-offset:2px}
+textarea,.in{width:100%;background:var(--field);border:1px solid var(--line);border-radius:10px;padding:12px}textarea{min-height:46vh}
+.row{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:12px 0;border-bottom:1px solid var(--line);min-height:56px}.row small{display:block;color:var(--soft)}
+.row input[type=checkbox]{width:24px;height:24px;accent-color:var(--accent);flex:none}.soft{color:var(--soft)}
+output{font-size:28px;font-family:Unbounded;overflow-wrap:anywhere;min-height:1.5em}
+</style></head><body>
+<canvas id="canvas" aria-hidden="true"></canvas><div id="veil"></div>
+<main id="home">
+<section id="clock"><div id="time"></div><p id="date"></p></section>
+<p id="priv" hidden>Приватная вкладка. История и данные сайтов сотрутся, когда вы её закроете. Сайты и провайдер всё равно видят ваш адрес: Tor в мобильной версии нет.</p>
+<form id="search"><input id="q" type="text" inputmode="search" enterkeyhint="search" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Поиск" placeholder="Поиск в Google или адрес"><button class="main">Найти</button></form>
+<div class="chips" id="links"></div>
+<nav class="chips" id="menu"><button data-p="themes">Темы</button><button data-p="walls">Обои</button><button data-p="ai">ИИ</button><button data-p="notes">Заметки</button><button data-p="calc">Калькулятор</button><button data-p="settings">Настройки</button></nav>
+</main>
+<div id="panel" hidden><header><h1 id="ttl"></h1><button id="close" class="main">Готово</button></header>
+<section id="p-themes"><div class="cards"></div></section>
+<section id="p-walls"><p class="soft">Цвета берутся из выбранной темы.</p><div class="cards"></div></section>
+<section id="p-ai"><p class="soft">Откроется сайт помощника. Нужен ваш аккаунт на нём.</p><div class="row"><b>Claude</b><button data-go="https://claude.ai/">Открыть</button></div><div class="row"><b>ChatGPT</b><button data-go="https://chatgpt.com/">Открыть</button></div><div class="row"><b>Gemini</b><button data-go="https://gemini.google.com/">Открыть</button></div><div class="row"><b>Переводчик Google</b><button data-go="https://translate.google.com/?tl=ru">Открыть</button></div></section>
+<section id="p-notes"><textarea id="notes" aria-label="Заметки" placeholder="Сохраняется само"></textarea></section>
+<section id="p-calc"><input class="in" id="expr" type="text" autocomplete="off" aria-label="Выражение" placeholder="(120 + 35) * 2"><output id="res"></output></section>
+<section id="p-settings">
+<label class="row"><span>Экономия памяти<small>Живыми остаются 2 вкладки вместо 6, обои не двигаются</small></span><input type="checkbox" data-k="eco"></label>
+<label class="row"><span>Живые обои</span><input type="checkbox" data-k="move"></label><label class="row"><span>Часы</span><input type="checkbox" data-k="clock"></label>
+<h2>Сайты на главной</h2><div id="own"></div><form id="add" class="row"><input class="in" id="site" type="text" inputmode="url" autocapitalize="off" autocomplete="off" aria-label="Адрес сайта" placeholder="wikipedia.org"><button class="main">Добавить</button></form></section></div>
+<script>/*DATA*/</script><script>/*APP*/</script></body></html>

@@ -1,0 +1,18 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><title>Магазин Астры</title><link rel="stylesheet" href="base.css"><link rel="stylesheet" href="hub.css"><link rel="icon" href="icon.svg"></head><body>
+<nav id="rail"><img src="icon.svg" alt="" width="44" height="44">
+  <a href="#themes">Темы</a><a href="#walls">Обои</a><a href="#studio">Мастерская</a><a href="#addons">Дополнения</a><a href="#settings">Настройки</a></nav>
+<main>
+<section id="s-themes"><h1>Темы</h1><p class="soft">Все бесплатные. Тема меняет цвета браузера и живые обои новой вкладки.</p>
+  <div class="tools"><input id="query" type="search" placeholder="Найти тему" aria-label="Найти тему"><div id="tags" role="group" aria-label="Категории"></div></div><div class="cards" id="themeList"></div><p id="nothing" class="soft" hidden>Таких тем нет.</p></section>
+<section id="s-walls"><h1>Живые обои</h1><p class="soft">Цвета берутся из выбранной темы. Можно загрузить своё видео, GIF или картинку: файл останется на этом компьютере.</p>
+  <div class="tools"><button class="main" id="upload">Загрузить своё</button><input type="file" id="file" accept="video/mp4,video/webm,image/*" hidden>
+  <label class="range">Затемнение <input type="range" id="dim" min="0" max="0.5" step="0.05"></label></div><div class="cards" id="wallList"></div></section>
+<section id="s-studio"><h1>Мастерская</h1><p class="soft">Соберите свою тему и поделитесь файлом. Друг добавит его здесь же.</p>
+  <div class="studio"><form id="editor"></form><input type="file" id="pick" accept=".json,application/json" hidden><div id="preview"></div></div>
+  <h2>Каталог по ссылке</h2><p class="soft">Можно подключить чужой список тем: JSON-файл, например на GitHub. Свой сервер для этого не нужен.</p>
+  <form id="catalog" class="tools"><input id="catalogUrl" type="url" placeholder="https://raw.githubusercontent.com/…/themes.json" aria-label="Ссылка на каталог"><button>Загрузить темы</button></form></section>
+<section id="s-addons"><h1>Дополнения</h1><p class="soft">Подходят все дополнения Firefox. Эти бесплатные и пригодятся первыми.</p><div class="list" id="extraList"></div>
+  <div class="tools"><button id="amo" class="main">Весь каталог Firefox</button><button data-tool="addons">Мои дополнения</button></div></section>
+<section id="s-settings"><h1>Настройки</h1><div class="form" id="form"></div><div class="tools"><button data-tool="settings">Все настройки браузера</button><button data-tool="customize">Кнопки на панели</button></div><p class="soft" id="ver"></p></section>
+</main>
+<script src="data.js"></script><script src="common.js"></script><script src="toast.js"></script><script src="hub.js"></script></body></html>

@@ -1,0 +1,34 @@
+[
+  {
+    "namespace": "astra",
+    "description": "Мост между страницами «Астры» и ядром браузера.",
+    "functions": [
+      { "name": "state", "type": "function", "async": true, "parameters": [] },
+      { "name": "memory", "type": "function", "async": true, "parameters": [] },
+      { "name": "trim", "type": "function", "async": true, "parameters": [] },
+      { "name": "setEconomy", "type": "function", "async": true, "parameters": [{ "name": "on", "type": "boolean" }] },
+      {
+        "name": "setUi", "type": "function", "async": true,
+        "parameters": [{
+          "name": "changes", "type": "object",
+          "properties": {
+            "tabs": { "type": "string", "enum": ["chrome", "firefox", "pill", "square"], "optional": true },
+            "vertical": { "type": "boolean", "optional": true },
+            "left": { "type": "boolean", "optional": true },
+            "compact": { "type": "boolean", "optional": true },
+            "bookmarksBar": { "type": "string", "enum": ["always", "never", "newtab"], "optional": true }
+          }
+        }]
+      },
+      { "name": "openAnon", "type": "function", "async": true, "parameters": [] },
+      { "name": "newIdentity", "type": "function", "async": true, "parameters": [] },
+      { "name": "retryTor", "type": "function", "async": true, "parameters": [] },
+      { "name": "setBridges", "type": "function", "async": true, "parameters": [{ "name": "text", "type": "string", "maxLength": 20000 }] },
+      { "name": "builtinBridges", "type": "function", "async": true, "parameters": [{ "name": "kind", "type": "string", "enum": ["obfs4", "snowflake", "meek"] }] },
+      { "name": "openTool", "type": "function", "async": true, "parameters": [{ "name": "tool", "type": "string", "enum": ["ai", "panel", "translate", "addons", "settings", "customize"] }] }
+    ],
+    "events": [
+      { "name": "onChange", "type": "function", "parameters": [{ "name": "state", "type": "any" }] }
+    ]
+  }
+]

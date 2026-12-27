@@ -1,0 +1,23 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><title>Новая вкладка</title>
+<link rel="stylesheet" href="base.css"><link rel="stylesheet" href="newtab.css"><link rel="icon" href="icon.svg"></head>
+<body>
+<canvas id="canvas" aria-hidden="true"></canvas><div id="media" aria-hidden="true"></div><div id="veil"></div>
+<main>
+  <section id="clock"><time id="time"></time><p id="date"></p></section>
+  <form id="search" role="search"><input id="q" type="search" autocomplete="off" aria-label="Поиск"><button class="main">Найти</button></form>
+  <nav id="tiles" aria-label="Быстрый доступ"></nav>
+  <section id="anon" hidden>
+    <h1>Анонимное окно</h1>
+    <p id="torText" role="status"></p><progress id="torBar" max="100" value="0"></progress>
+    <div class="row"><button id="identity">Новая личность</button><button id="retry">Подключить заново</button><button id="check" class="main" disabled>Проверить Tor</button></div>
+    <details><summary>Tor не подключается? Включить мосты</summary>
+      <p class="soft">Мосты помогают, если провайдер блокирует Tor. Свежие мосты выдаёт бот @GetBridgesBot в Telegram. По одному на строку.</p>
+      <textarea id="bridges" rows="4" spellcheck="false" aria-label="Мосты"></textarea>
+      <div class="row"><button data-kind="snowflake">Готовый Snowflake</button><button data-kind="obfs4">Готовые obfs4</button><button id="noBridges">Без мостов</button><button id="saveBridges" class="main">Применить</button></div>
+    </details>
+    <p class="soft small">Сайты видят адрес Tor вместо вашего. Но если вы войдёте в свой аккаунт, сайт вас узнает. Когда от анонимности зависит безопасность, берите официальный Tor Browser: в нём защита от слежки полнее.</p>
+  </section>
+</main>
+<footer><button id="openWalls">Обои</button><button id="openStore">Магазин</button><button id="openSettings">Настройки</button><span id="mem"></span></footer>
+<script src="data.js"></script><script src="common.js"></script><script src="toast.js"></script><script src="newtab.js"></script>
+</body></html>

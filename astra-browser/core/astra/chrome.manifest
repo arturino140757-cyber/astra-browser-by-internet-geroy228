@@ -1,0 +1,13 @@
+override chrome://branding/locale/brand.properties resource://astra/branding/brand.properties
+override chrome://branding/content/icon16.png resource://astra/branding/icon16.png
+override chrome://branding/content/icon32.png resource://astra/branding/icon32.png
+override chrome://branding/content/icon48.png resource://astra/branding/icon48.png
+override chrome://branding/content/icon64.png resource://astra/branding/icon64.png
+override chrome://branding/content/icon128.png resource://astra/branding/icon128.png
+override chrome://branding/content/about-logo.png resource://astra/branding/icon256.png
+override chrome://branding/content/about-logo@2x.png resource://astra/branding/icon256.png
+override chrome://branding/content/about-logo-private.png resource://astra/branding/icon256.png
+override chrome://branding/content/about-logo-private@2x.png resource://astra/branding/icon256.png
+override chrome://branding/content/about-logo.svg resource://astra/branding/astra.svg
+override chrome://branding/content/about-wordmark.svg resource://astra/branding/wordmark.svg
+override chrome://branding/content/firefox-wordmark.svg resource://astra/branding/wordmark.svg

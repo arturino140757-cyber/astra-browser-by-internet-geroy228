@@ -1,0 +1,13 @@
+body { background: var(--bar); padding: 14px; display: grid; gap: 14px; font-size: 14px; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; } .grid button { padding: 12px 8px; }
+section { background: var(--field); border-radius: 10px; padding: 14px; display: grid; gap: 12px; color: var(--field-text, var(--text)); }
+.memHead { display: flex; justify-content: space-between; align-items: baseline; }
+h2 { font-size: 14px; } #mem { font: 500 17px Unbounded; }
+.wide { width: 100%; }
+details { border-top: 1px solid var(--line); padding-top: 12px; } summary { cursor: pointer; font-weight: 600; }
+details > :not(summary) { margin-top: 10px; } textarea { resize: vertical; }
+.line { display: flex; gap: 8px; } .line button { flex: none; }
+output { display: block; overflow-wrap: anywhere; color: var(--soft); margin-top: 8px; } output.big { color: var(--text); font-size: 18px; }
+#pass.big { font-family: monospace; font-size: 15px; user-select: all; }
+ul { list-style: none; padding: 0; } li button { display: block; width: 100%; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: none; padding: 7px 8px; }
+li button.asleep { color: var(--soft); font-style: italic; }

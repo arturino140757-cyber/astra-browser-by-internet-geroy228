@@ -1,0 +1,24 @@
+{
+  "manifest_version": 2,
+  "name": "Астра",
+  "version": "1.0.0",
+  "description": "Новая вкладка, боковая панель, магазин тем и режимы браузера «Астра».",
+  "browser_specific_settings": { "gecko": { "id": "core@astra.browser", "strict_min_version": "150.0" } },
+  "icons": { "32": "ui/icon.svg", "128": "ui/icon.svg" },
+  "permissions": ["mozillaAddons", "alarms", "bookmarks", "search", "storage", "tabs", "theme", "topSites", "unlimitedStorage"],
+  "background": { "scripts": ["ui/data.js", "ui/common.js", "background.js"], "persistent": false },
+  "sidebar_action": {
+    "default_title": "Астра",
+    "default_panel": "ui/panel.html",
+    "default_icon": "ui/icon-mono.svg",
+    "browser_style": false,
+    "open_at_install": false
+  },
+  "options_ui": { "page": "ui/hub.html", "open_in_tab": true },
+  "experiment_apis": {
+    "astra": {
+      "schema": "api/schema.json",
+      "parent": { "scopes": ["addon_parent"], "script": "api/parent.js", "paths": [["astra"]] }
+    }
+  }
+}

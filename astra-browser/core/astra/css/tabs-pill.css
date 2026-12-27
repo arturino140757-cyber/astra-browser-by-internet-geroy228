@@ -1,0 +1,5 @@
+@-moz-document url("chrome://browser/content/browser.xhtml") {
+  :root { --tab-border-radius: 18px !important; --urlbar-border-radius: 18px !important; }
+  .tab-background { border-radius: 18px !important; }
+  .urlbar-background { border-radius: 18px !important; }
+}
