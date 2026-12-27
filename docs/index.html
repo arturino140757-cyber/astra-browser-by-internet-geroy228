@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Браузер Астра</title>
+<meta name="description" content="Астра: браузер с живыми обоями, 24 бесплатными темами, ИИ сбоку и экономией памяти. Для Windows 10 и 11.">
+<meta name="claude:search" content="Сайт браузера «Астра» для Windows: живые обои, 24 цветные темы, боковая панель с ИИ, экономия памяти. Нажатие на тему перекрашивает весь сайт и меняет анимированный фон. Есть кнопка загрузки и инструкция по установке.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="astra.svg">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<header class="hero" id="top">
+  <canvas id="wall" aria-hidden="true"></canvas>
+  <nav>
+    <a class="logo" href="#top"><img src="astra.svg" alt="" width="36" height="36">Астра</a>
+    <div class="links"><a href="#themes">Темы</a><a href="#features">Возможности</a><a href="#memory">Память</a><a href="#download">Скачать</a></div>
+  </nav>
+  <div class="intro">
+    <div>
+      <h1>Браузер, который выглядит как ты хочешь</h1>
+      <p>Живые обои, 24 бесплатные темы, ИИ сбоку и вкладки, которые засыпают, чтобы не занимать память.</p>
+      <a class="btn" data-download href="#download">Скачать для Windows</a>
+      <small>Windows 10 и 11, 64 бита. Бесплатно.</small>
+    </div>
+    <div class="window" aria-hidden="true">
+      <div class="tabs"><b><img src="astra.svg" alt="" width="14" height="14">Новая вкладка</b><span>Видео</span><span>Почта</span></div>
+      <div class="bar"><i></i><i></i><i></i><div>Введите запрос или адрес</div></div>
+      <div class="view">
+        <div class="side"><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="page"><canvas id="mini"></canvas><strong id="time">12:00</strong><span id="date"></span><div class="find"><span>Искать в Google</span><b>Найти</b></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="quick"><span id="now" aria-live="polite"></span><div id="dots" role="group" aria-label="Быстрый выбор темы"></div></div>
+</header>
+<main>
+  <section id="themes" class="band">
+    <h2>Нажми на тему, и сайт станет таким же</h2>
+    <p class="lead">Это те же темы, что в магазине внутри браузера. Свою можно собрать в мастерской и отправить другу файлом.</p>
+    <div id="tags" role="group" aria-label="Фильтр тем"></div>
+    <div id="list"></div>
+  </section>
+  <section id="features" class="band alt">
+    <h2>Что внутри</h2>
+    <dl>
+      <div><dt>Живые обои</dt><dd>13 анимаций, от искр костра до северного сияния. Можно поставить своё видео, GIF или картинку.</dd></div>
+      <div><dt>ИИ под рукой</dt><dd>Claude, ChatGPT, Gemini и другие открываются в панели слева, рядом со страницей.</dd></div>
+      <div><dt>Полезная панель</dt><dd>Переводчик, заметки, калькулятор, таймер, пароли, закладки и история.</dd></div>
+      <div><dt>Анонимное окно</dt><dd>Ходит в сеть только через Tor. Функция экспериментальная: если от анонимности зависит безопасность, бери официальный Tor Browser.</dd></div>
+      <div><dt>Всё настраивается</dt><dd>Форма вкладок, панели, цвета и стартовая страница.</dd></div>
+      <div><dt>Расширения</dt><dd>Работают дополнения из каталога Firefox: uBlock Origin, Dark Reader и другие.</dd></div>
+    </dl>
+  </section>
+  <section id="memory" class="band">
+    <h2>Спящие вкладки освобождают память</h2>
+    <p class="lead">Неактивные вкладки засыпают сами и просыпаются, когда ты к ним возвращаешься.</p>
+    <div id="bars"></div>
+    <p class="note">10 открытых сайтов. Замер сделан на Linux на ранней версии «Астры», на твоём компьютере числа будут другими. Firefox со спящими вкладками не измерялся.</p>
+  </section>
+  <section id="download" class="band alt">
+    <h2>Установка за три шага</h2>
+    <ol>
+      <li><b>Скачай архив</b><span>107 МБ. Нужно войти в аккаунт GitHub, иначе откроется ошибка 404.</span></li>
+      <li><b>Открой AstraSetup.exe</b><span>Он лежит внутри архива. Интернет для установки не нужен.</span></li>
+      <li><b>Нажми «Установить»</b><span>Если Windows предупредит о неизвестном издателе: «Подробнее → Выполнить в любом случае». У файла нет платной подписи.</span></li>
+    </ol>
+    <a class="btn" data-download href="#download">Скачать для Windows</a>
+  </section>
+</main>
+<footer class="band">
+  <p><b>Автор: internet-geroy228</b><br><a href="https://github.com/arturino140757-cyber/astra-browser-by-internet-geroy228">Исходный код на GitHub</a></p>
+  <p>«Астра» — независимая сборка на движке Firefox. Firefox — товарный знак Mozilla Foundation; Mozilla не связана с этим проектом.</p>
+</footer>
+<script src="data.js"></script>
+<script src="common.js"></script>
+<script src="site.js"></script>
+</body>
+</html>
