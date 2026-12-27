@@ -90,7 +90,7 @@ function settings() {
     flag("Останавливать обои, когда окно не активно", "", s.pauseBlur, v => store.set({ pauseBlur: v })),
     flag("Часы на новой вкладке", "", s.clock, v => store.set({ clock: v })),
     flag("Сайты на новой вкладке", "", s.tilesOn, v => store.set({ tilesOn: v })));
-  $("ver").textContent = `Астра ${browser.runtime.getManifest().version} на движке Firefox ${state.engine}. Tor ${state.torInstalled ? "установлен" : "не установлен"}.`;
+  $("ver").textContent = `Астра. Автор: internet-geroy228. Движок Firefox ${state.engine}. Tor ${state.torInstalled ? "установлен" : "не установлен"}.`;
 }
 (async () => {
   state = await browser.astra.state(); await load(); route(); themes(); walls(); studio(); settings();

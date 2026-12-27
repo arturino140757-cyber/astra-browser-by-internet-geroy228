@@ -12,7 +12,7 @@ ChromeUtils.defineESModuleGetters(lazy, {
 const ADDON_ID = "core@astra.browser";
 const ADDON_VERSION = "1.0.1"; // держать равной версии в addon/manifest.json
 const ANON_MARK = "astra-anon";
-const SITE = "https://github.com/arturino140757-cyber/astra-browser-by-internet-geroy228/raw/main/";
+const SITE = "https://github.com/arturino140757-cyber/astra-browser-by-internet-geroy228/releases/latest/download/";
 const DEAD_PORT = 9; // пока Tor не готов, трафик упирается в закрытый порт, а не идёт напрямую
 
 // Значения по умолчанию: всё можно поменять в настройках или about:config.
@@ -30,6 +30,7 @@ const DEFAULTS = {
   "browser.urlbar.quicksuggest.enabled": false,
   "browser.newtab.preload": false,
   "browser.discovery.enabled": false,
+  "browser.preferences.moreFromMozilla": false,
   "datareporting.policy.dataSubmissionEnabled": false,
   "datareporting.healthreport.uploadEnabled": false,
   "datareporting.usage.uploadEnabled": false,
@@ -280,7 +281,7 @@ export const Astra = {
     }
   },
 
-  /* Раз в сутки смотрим в репозитории, нет ли новой сборки. Ничего не ставим сами, только показываем кнопку. */
+  /* Раз в сутки смотрим на GitHub, нет ли новой сборки. Ничего не ставим сами, только показываем кнопку. */
   async _checkUpdate(win) {
     const own = this.dir.clone();
     own.append("version.json");

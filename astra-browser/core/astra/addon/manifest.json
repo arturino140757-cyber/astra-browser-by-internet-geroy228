@@ -3,6 +3,7 @@
   "name": "Астра",
   "version": "1.0.1",
   "hidden": true,
+  "author": "internet-geroy228",
   "description": "Новая вкладка, боковая панель, магазин тем и режимы браузера «Астра».",
   "browser_specific_settings": { "gecko": { "id": "core@astra.browser", "strict_min_version": "150.0" } },
   "icons": { "32": "ui/icon.svg", "128": "ui/icon.svg" },

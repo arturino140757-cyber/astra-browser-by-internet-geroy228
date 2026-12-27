@@ -44,7 +44,7 @@ $main = $all | Where-Object MainWindowHandle -ne 0 | Select-Object -First 1
 Check ([bool]$main) "окно: $($main.MainWindowTitle)"
 
 $n = 3
-foreach ($url in 'http://127.0.0.1:8123/', 'about:preferences', 'about:addons', 'about:support') {
+foreach ($url in 'http://127.0.0.1:8123/', 'about:preferences', 'about:preferences#privacy', 'about:preferences#general', 'about:addons') {
   Start-Process $exe -ArgumentList '-new-tab', $url
   Start-Sleep 10; Shot "$n-$($url -replace '\W+', '_')"; $n++
 }

@@ -1,10 +1,12 @@
 # Астра
 
-Браузер на базе Firefox: живые обои, бесплатные темы, боковая панель с ИИ и инструментами, экономия памяти и анонимное окно через Tor.
+Автор: **internet-geroy228**
+
+Самостоятельный браузер на движке Firefox (Gecko): живые обои, бесплатные темы, боковая панель с ИИ и инструментами, экономия памяти и анонимное окно через Tor.
 
 ## Скачать для Windows
 
-**[AstraSetup.exe](https://github.com/arturino140757-cyber/astra-browser-by-internet-geroy228/raw/main/AstraSetup.exe)** — для 64-битной Windows 10 и 11. Во время установки нужен интернет: Firefox и Tor скачиваются с официальных сайтов.
+**[AstraSetup.exe](https://github.com/arturino140757-cyber/astra-browser-by-internet-geroy228/releases/latest/download/AstraSetup.exe)** — для 64-битной Windows 10 и 11. Интернет при установке не нужен.
 
 Файл без цифровой подписи, поэтому Windows может показать предупреждение: «Подробнее → Выполнить в любом случае».
 
@@ -15,7 +17,7 @@
 ## Что где лежит
 
 - `astra-browser` — сам браузер и установка на Linux
-- `astra-windows` — исходники установщика
+- `astra-windows` — сборка браузера и установщика: `python3 astra-windows/pack.py`
 - `astra-mobile` — версия для iPhone и iPad
 
-Проект не связан с Mozilla и Tor Project. Firefox — товарный знак Mozilla.
+Проект не связан с Mozilla и Tor Project. Firefox — товарный знак Mozilla. Движок распространяется по лицензии [MPL 2.0](https://www.mozilla.org/MPL/2.0/), его исходный код: https://github.com/mozilla-firefox/firefox. Все изменения движка описаны в `astra-windows/pack.py`.

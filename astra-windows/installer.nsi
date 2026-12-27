@@ -11,12 +11,12 @@ RequestExecutionLevel user
 ManifestDPIAware true
 SetCompressor /SOLID lzma
 SetCompressorDictSize 64
-BrandingText "Астра ${VERSION}"
+BrandingText "Астра ${VERSION} · автор ${AUTHOR}"
 VIProductVersion ${VERSION}.0.0
 VIAddVersionKey /LANG=1049 ProductName "Астра"
 VIAddVersionKey /LANG=1049 FileDescription "Установка браузера Астра"
 VIAddVersionKey /LANG=1049 FileVersion "${VERSION}"
-VIAddVersionKey /LANG=1049 LegalCopyright ""
+VIAddVersionKey /LANG=1049 LegalCopyright "${AUTHOR}"
 !define UNINST "Software\Microsoft\Windows\CurrentVersion\Uninstall\AstraBrowser"
 !define CLIENT "Software\Clients\StartMenuInternet\Astra"
 !define SHCNE_ASSOCCHANGED 0x08000000
@@ -78,7 +78,7 @@ Section
 
   WriteRegStr HKCU "${UNINST}" DisplayName "Астра"
   WriteRegStr HKCU "${UNINST}" DisplayVersion "${VERSION} (${ENGINE})"
-  WriteRegStr HKCU "${UNINST}" Publisher "Astra"
+  WriteRegStr HKCU "${UNINST}" Publisher "${AUTHOR}"
   WriteRegStr HKCU "${UNINST}" DisplayIcon "$INSTDIR\astra.exe"
   WriteRegStr HKCU "${UNINST}" InstallLocation "$INSTDIR"
   WriteRegStr HKCU "${UNINST}" UninstallString '"$INSTDIR\Uninstall.exe"'

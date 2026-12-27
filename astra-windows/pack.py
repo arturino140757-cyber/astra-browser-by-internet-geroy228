@@ -4,18 +4,46 @@
   python3 pack.py            скачать движок и Tor, собрать папку dist/ и AstraSetup.exe
   python3 pack.py --version  напечатать номер сборки
 
-Нужны: 7z, go (для значков), makensis.
+Нужны: 7z и makensis.
 """
 import hashlib, json, pathlib, re, shutil, struct, subprocess, sys, tarfile, urllib.request
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
-import omni
+import omni, peres
 
 HERE = pathlib.Path(__file__).resolve().parent
 CORE = HERE.parent / "astra-browser" / "core"
 WORK, DIST = HERE / "work", HERE / "dist"
 BRAND = CORE / "astra" / "branding"
 ASTRA = "2.0"
+AUTHOR = "internet-geroy228"
 REPO = "https://github.com/arturino140757-cyber/astra-browser-by-internet-geroy228"
+
+ASTRA_SET_DEFAULT = """    if (AppConstants.platform == "win") {
+      const handler = Cc["@mozilla.org/uriloader/external-protocol-service;1"]
+        .getService(Ci.nsIExternalProtocolService)
+        .getProtocolHandlerInfo("ms-settings");
+      handler.preferredAction = Ci.nsIHandlerInfo.useSystemDefault;
+      handler.launchWithURI(Services.io.newURI("ms-settings:defaultapps?registeredAppUser=Astra"));
+      return;
+    }
+"""
+ASTRA_IS_DEFAULT = r"""
+function astraIsDefault() {
+  try {
+    const key = Cc["@mozilla.org/windows-registry-key;1"].createInstance(Ci.nsIWindowsRegKey);
+    key.open(
+      Ci.nsIWindowsRegKey.ROOT_KEY_CURRENT_USER,
+      "Software\\Microsoft\\Windows\\Shell\\Associations\\UrlAssociations\\https\\UserChoice",
+      Ci.nsIWindowsRegKey.ACCESS_READ
+    );
+    const id = key.readStringValue("ProgId");
+    key.close();
+    return id == "AstraHTML";
+  } catch (_) {
+    return false;
+  }
+}
+"""
 
 
 def get(url):
@@ -66,7 +94,22 @@ def patch_text(files):
             files[name] = "\n".join(l if skip.search(l) else re.sub(r"(?<![\w-])Firefox(?![\w-])", word, l) for l in data.decode().split("\n")).encode()
 
 
+def patch_art(files):
+    """Лисёнок и огонёк — фирменные знаки Mozilla. Вместо них звезда «Астры»."""
+    fox = re.compile(r"(^|[-_])(fox|foxy|kit|firefox|flame)([-_.]|$)")
+    mono = (CORE / "astra/addon/ui/icon-mono.svg").read_bytes()
+    for name, data in files.items():
+        file = name.rsplit("/", 1)[-1]
+        if "/devtools/" in name or not fox.search(file):
+            continue
+        if file.endswith(".svg"):
+            files[name] = mono if b"context-fill" in data and len(data) < 4000 else (BRAND / "astra.svg").read_bytes()
+        elif file.endswith((".png", ".gif", ".webp")):
+            files[name] = (BRAND / "icon128.png").read_bytes()
+
+
 def patch_browser(files):
+    patch_art(files)
     b = "chrome/browser/content/branding/"
     images = {"icon16.png": "icon16.png", "icon32.png": "icon32.png", "icon48.png": "icon48.png", "icon64.png": "icon64.png", "icon128.png": "icon128.png",
               "about.png": "icon256.png", "about-logo.png": "icon256.png", "about-logo@2x.png": "icon256.png", "about-logo-private.png": "icon256.png", "about-logo-private@2x.png": "icon256.png",
@@ -88,6 +131,9 @@ def patch_browser(files):
     swap(files, "chrome/browser/content/browser/browser.js",
          (r"return gInitialPages\.includes\(nonQuery\) \|\| nonQuery == BROWSER_NEW_TAB_URL;",
           'return gInitialPages.includes(nonQuery) || nonQuery == BROWSER_NEW_TAB_URL ||\n    WebExtensionPolicy.getByURI(url)?.id == "core@astra.browser";'))
+    swap(files, "chrome/browser/content/browser/aboutDialog.xhtml",
+         (r'(?=<description class="text-blurb" id="communityDesc")', f'<description class="text-blurb" id="astraAuthor">Автор браузера: {AUTHOR}</description>\n          '),
+         (r'<label is="text-link" class="bottom-link" href="https://www\.mozilla\.org/[^>]*/>\s*', ""))
     files["chrome/browser/content/browser/aboutDialog.css"] += \
         b"\n#contributeDesc,#contributeDescReferrals,#communityDesc,#submit-feedback,#currentChannelText,#aboutDialogHelpLink{display:none!important}\n"
     marks = "chrome/browser/content/browser/default-bookmarks.html"
@@ -97,11 +143,18 @@ def patch_browser(files):
 
 
 def patch_engine(files):
-    off = ("MOZ_UPDATER", "MOZ_DATA_REPORTING", "MOZ_CRASHREPORTER", "MOZ_NORMANDY", "MOZ_MAINTENANCE_SERVICE", "MOZ_UPDATE_AGENT", "MOZ_OFFICIAL_BRANDING", "HAVE_SHELL_SERVICE")
+    patch_art(files)
+    off = ("MOZ_UPDATER", "MOZ_DATA_REPORTING", "MOZ_CRASHREPORTER", "MOZ_NORMANDY", "MOZ_MAINTENANCE_SERVICE", "MOZ_UPDATE_AGENT", "MOZ_OFFICIAL_BRANDING")
     swap(files, "modules/AppConstants.sys.mjs",
          *((rf"\b{name}: true,", f"{name}: false,") for name in off),
          (r'MOZ_APP_BASENAME: "Firefox"', 'MOZ_APP_BASENAME: "Astra"'),
          (r'MOZ_APP_DISPLAYNAME_DO_NOT_USE: "Firefox"', 'MOZ_APP_DISPLAYNAME_DO_NOT_USE: "Astra"'))
+    # «Сделать браузером по умолчанию» открывает параметры Windows на странице «Астры» (её записал установщик).
+    shell = "moz-src/browser/components/shell/ShellService.sys.mjs"
+    swap(files, shell,
+         (r"return this\.shellService\.isDefaultBrowser(Async)?\(forAllTypes\);", "return astraIsDefault();"),
+         (r"(?<=_attemptedSetDefaultThisSession = true;\n)(?=\s+// On Windows, our best chance)", ASTRA_SET_DEFAULT))
+    files[shell] += ASTRA_IS_DEFAULT.encode()
 
 
 def unsign(data):
@@ -116,30 +169,20 @@ def unsign(data):
     return data
 
 
-def patch_exe(source, target, icons=()):
+def patch_exe(source, target, version):
     data = unsign(bytearray(source.read_bytes()))
-    if target.name == "astra.exe":
-        # Имя программы решает, где лежат данные: %APPDATA%\Astra вместо %APPDATA%\Mozilla.
-        for old, new in ((b"\0Mozilla\0", b"\0Astra\0\0\0"), (b"\0Firefox\0", b"\0Astra\0\0\0"), (b"\0firefox\0", b"\0astra\0\0\0")):
-            assert data.count(old) == 1, old
-            data = data.replace(old, new)
-    # Описание файла (его показывают свойства и диспетчер задач): та же длина, хвост — нули.
-    start = data.index("VS_VERSION_INFO".encode("utf-16-le"))
-    end = start + struct.unpack_from("<H", data, start - 6)[0]
-    info = bytes(data[start:end])
-    for old, new in (("Mozilla Corporation", "Astra"), ("Firefox", "Астра"), (source.name, target.name),
-                     ("Firefox is a Trademark of The Mozilla Foundation.", ""),
-                     ("©Firefox and Mozilla Developers; available under the MPL 2 license.", "Based on Mozilla code, MPL 2 license")):
-        zero = "\0"
-        info = info.replace(f"{zero}{old}{zero}".encode("utf-16-le"), f"{zero}{new.ljust(len(old), zero)}{zero}".encode("utf-16-le"))
-    assert "Firefox".encode("utf-16-le") not in info
-    data[start:end] = info
+    # Имя программы решает, где лежат данные: %APPDATA%\Astra вместо %APPDATA%\Mozilla.
+    for old, new in ((b"\0Mozilla\0", b"\0Astra\0\0\0"), (b"\0Firefox\0", b"\0Astra\0\0\0"), (b"\0firefox\0", b"\0astra\0\0\0")):
+        assert data.count(old) == 1, old
+        data = data.replace(old, new)
+    items = {k: v for k, v in peres.read(data).items() if k[0] != peres.RT_VERSION}
+    peres.set_icon(items, (BRAND / "astra.ico").read_bytes(), {1, 2, 3, 4, 5, 6, 32512})
+    numbers = [int(n) for n in (version.split(".") + ["0", "0", "0"])[:4]]
+    items[peres.RT_VERSION, 1, 0x0419] = peres.version_info(numbers, {
+        "CompanyName": AUTHOR, "FileDescription": "Астра", "FileVersion": version, "InternalName": "astra", "OriginalFilename": target.name,
+        "LegalCopyright": f"{AUTHOR}. Based on Mozilla code, MPL 2.0", "ProductName": "Астра", "ProductVersion": version})
     source.unlink()
-    target.write_bytes(data)
-    if icons:
-        shutil.copy(BRAND / "astra.ico", WORK / "astra.ico")
-        (WORK / "winres.json").write_text(json.dumps({"RT_GROUP_ICON": {i: {"0409": "astra.ico"} for i in icons}}))
-        subprocess.run(["go", "run", "github.com/tc-hib/go-winres@v0.3.3", "patch", "--no-backup", "--in", str(WORK / "winres.json"), str(target)], check=True, cwd=WORK)
+    target.write_bytes(peres.write(data, items))
 
 
 def main():
@@ -160,7 +203,7 @@ def main():
     # Обновление, отчёты и служебные программы Mozilla «Астре» не нужны.
     for item in ("updater.exe", "updater.ini", "update-settings.ini", "maintenanceservice.exe", "maintenanceservice_installer.exe", "default-browser-agent.exe",
                  "pingsender.exe", "crashreporter.exe", "private_browsing.exe", "private_browsing.VisualElementsManifest.xml", "firefox.exe.sig", 
-                 "precomplete", "removed-files", "desktop-launcher", "uninstall", "installation_dir_layout", "InstallationDirLayout.dll"):
+                 "precomplete", "removed-files", "desktop-launcher", "browser/confused_fox.pdf", "browser/components/shell/assets/kit.gif", "uninstall", "installation_dir_layout", "InstallationDirLayout.dll"):
         path = DIST / item
         shutil.rmtree(path) if path.is_dir() else path.unlink(missing_ok=True)
 
@@ -170,7 +213,7 @@ def main():
         patch_text(files)
         omni.write(DIST / jar, files)
 
-    patch_exe(DIST / "firefox.exe", DIST / "astra.exe", ["#1", "#2", "#3", "#4", "#5", "#6", "#32512"])
+    patch_exe(DIST / "firefox.exe", DIST / "astra.exe", version)
     for size in (70, 150):
         for kind in ("VisualElements", "PrivateBrowsing"):
             shutil.copy(BRAND / "icon128.png", DIST / f"browser/VisualElements/{kind}_{size}.png")
@@ -190,7 +233,7 @@ def main():
     with tarfile.open(fetch(f"{tor}{v}/{name}", f"{tor}{v}/sha256sums-signed-build.txt", name)) as t:
         t.extractall(DIST / "astra", members=[m for m in t if m.name.startswith("tor/")], filter="data")
 
-    subprocess.run(["makensis", "-V2", f"-DVERSION={ASTRA}", f"-DENGINE={version}", "installer.nsi"], check=True, cwd=HERE)
+    subprocess.run(["makensis", "-V2", f"-DVERSION={ASTRA}", f"-DAUTHOR={AUTHOR}", f"-DENGINE={version}", "installer.nsi"], check=True, cwd=HERE)
     print("Готово:", tag, (HERE / "AstraSetup.exe").stat().st_size >> 20, "МБ")
 
 
