@@ -1,7 +1,7 @@
-astra-windows/core/
-astra-windows/AstraCore.exe
-astra-windows/AstraSetup.exe
-astra-windows/*.syso
+astra-windows/work/
+astra-windows/dist/
+AstraSetup.exe
+__pycache__/
 astra-mobile/ios/build/
 astra-mobile/ios/*.xcodeproj/
 *.ipa

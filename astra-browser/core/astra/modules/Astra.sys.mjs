@@ -10,8 +10,9 @@ ChromeUtils.defineESModuleGetters(lazy, {
 });
 
 const ADDON_ID = "core@astra.browser";
-const ADDON_VERSION = "1.0.0"; // держать равной версии в addon/manifest.json
+const ADDON_VERSION = "1.0.1"; // держать равной версии в addon/manifest.json
 const ANON_MARK = "astra-anon";
+const SITE = "https://github.com/arturino140757-cyber/astra-browser-by-internet-geroy228/raw/main/";
 const DEAD_PORT = 9; // пока Tor не готов, трафик упирается в закрытый порт, а не идёт напрямую
 
 // Значения по умолчанию: всё можно поменять в настройках или about:config.
@@ -20,6 +21,7 @@ const DEFAULTS = {
   "browser.preonboarding.enabled": false,
   "browser.startup.homepage_override.mstone": "ignore",
   "startup.homepage_welcome_url": "",
+  "general.useragent.compatMode.firefox": true, // сайты узнают движок и работают как в Firefox
   "browser.shell.checkDefaultBrowser": false,
   "browser.newtabpage.activity-stream.showSponsored": false,
   "browser.newtabpage.activity-stream.showSponsoredTopSites": false,
@@ -241,6 +243,7 @@ export const Astra = {
       if (!this._searchDone) {
         this._searchDone = true;
         this._search().catch(ex => console.error("Астра: поиск", ex));
+        this._checkUpdate(subject).catch(ex => console.error("Астра: обновление", ex));
       }
     } else if (topic === "quit-application") {
       this._torGen++;
@@ -275,6 +278,39 @@ export const Astra = {
       await lazy.SearchService.setDefault(engine, lazy.SearchService.CHANGE_REASON.USER);
       Services.prefs.setBoolPref("astra.searchSet", true);
     }
+  },
+
+  /* Раз в сутки смотрим в репозитории, нет ли новой сборки. Ничего не ставим сами, только показываем кнопку. */
+  async _checkUpdate(win) {
+    const own = this.dir.clone();
+    own.append("version.json");
+    const day = Math.floor(Date.now() / 86400000);
+    if (this.anon || !own.exists() || Services.prefs.getIntPref("astra.updateDay", 0) === day) {
+      return;
+    }
+    const { tag } = await IOUtils.readJSON(own.path);
+    const reply = await fetch(`${SITE}latest.json`, { credentials: "omit", cache: "no-store" });
+    if (!reply.ok) {
+      return;
+    }
+    Services.prefs.setIntPref("astra.updateDay", day);
+    const latest = (await reply.json()).tag;
+    if (!latest || Services.vc.compare(latest.replace(/^v/, ""), tag.replace(/^v/, "")) <= 0 || win.closed) {
+      return;
+    }
+    await win.gNotificationBox.appendNotification(
+      "astra-update",
+      { label: "Вышла новая версия «Астры» с обновлениями безопасности.", priority: win.gNotificationBox.PRIORITY_INFO_HIGH },
+      [
+        {
+          label: "Скачать",
+          accessKey: "С",
+          callback: () => {
+            win.openTrustedLinkIn(`${SITE}AstraSetup.exe`, "tab");
+          },
+        },
+      ]
+    );
   },
 
   /* При первом запуске показываем полоску инструментов слева; дальше решает пользователь. */
