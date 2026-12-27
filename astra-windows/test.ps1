@@ -1,5 +1,6 @@
 ﻿# Проверка на настоящей Windows: установка, запуск, снимки экрана, удаление.
 $ErrorActionPreference = 'Stop'
+[Console]::OutputEncoding = [Text.Encoding]::UTF8
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
 function Shot($name) {
   $b = [System.Windows.Forms.SystemInformation]::VirtualScreen
@@ -10,9 +11,11 @@ function Shot($name) {
   $q.Param[0] = New-Object System.Drawing.Imaging.EncoderParameter ([System.Drawing.Imaging.Encoder]::Quality), 55L
   $m = New-Object IO.MemoryStream; $bmp.Save($m, $jpg, $q)
   # Снимок печатается в журнал, чтобы его можно было посмотреть без скачивания.
-  "SHOT $name " + [Convert]::ToBase64String($m.ToArray())
+  $t = [Convert]::ToBase64String($m.ToArray())
+  for ($i = 0; $i -lt $t.Length; $i += 3000) { "SHOT $name " + $t.Substring($i, [Math]::Min(3000, $t.Length - $i)) }
 }
-function Check($ok, $what) { if ($ok) { "OK    $what" } else { "FAIL  $what"; $script:failed = $true } }
+# Итог каждой проверки виден и в журнале, и на странице сборки.
+function Check($ok, $what) { if ($ok) { "::notice::OK    $what" } else { "::error::FAIL  $what"; $script:failed = $true } }
 
 $ui = Start-Process .\AstraSetup.exe -PassThru
 Start-Sleep 12; Shot '1-setup'
